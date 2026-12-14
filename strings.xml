@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Gesture Bar</string>
+    <string name="service_desc">Draws the Gesture Bar on screen and performs Home, Recents and Back when you swipe it.</string>
+</resources>

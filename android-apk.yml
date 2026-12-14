@@ -1,0 +1,57 @@
+name: Build Gesture Bar APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Assemble project layout
+        shell: bash
+        run: |
+          set -e
+          P=app/src/main
+          mkdir -p $P/java/com/jerron/gesturebar $P/res/mipmap-anydpi-v26 $P/res/drawable $P/res/values $P/res/xml
+          cp app-build.gradle app/build.gradle
+          cp *.kt $P/java/com/jerron/gesturebar/
+          cp AndroidManifest.xml $P/
+          cp ic_launcher.xml $P/res/mipmap-anydpi-v26/ic_launcher.xml
+          cp ic_launcher.xml $P/res/mipmap-anydpi-v26/ic_launcher_round.xml
+          cp ic_launcher_bg.xml $P/res/drawable/ic_launcher_bg.xml
+          cp ic_launcher_fg.xml $P/res/drawable/ic_launcher_fg.xml
+          cp strings.xml $P/res/values/strings.xml
+          cp accessibility_config.xml $P/res/xml/accessibility_config.xml
+
+      - name: Build APK
+        shell: bash
+        run: gradle assembleDebug --stacktrace 2>&1 | tee build-log.txt
+
+      - name: Name the APK
+        run: cp app/build/outputs/apk/debug/app-debug.apk Gesture-Bar.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Gesture-Bar-APK
+          path: Gesture-Bar.apk
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Build-log
+          path: build-log.txt
